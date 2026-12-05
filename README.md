@@ -100,10 +100,10 @@ NETLIST=syn/verN/outputs/riscv_minisa_soc_final.v ./sim/run_gate.sh
 
 ## Notes
 - The SPI/I²C/Ethernet peripherals are **original RTL** implementing the standard
-  protocols - not copied from any textbook — and are free to reuse under MIT.
+  protocols - not copied from any textbook - and are free to reuse under MIT.
 - No PDK files, vendor libraries, or proprietary tool scripts are included; the
   flow reads the PDK from `$SKY130_LIBS_REF` at runtime. SKY130 is referenced by
   name only.
 
 ## License
-MIT — see [LICENSE](LICENSE). © 2026 Ali Raza Tariq.
+MIT - see [LICENSE](LICENSE). © 2026 Ali Raza Tariq.

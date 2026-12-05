@@ -1,0 +1,27 @@
+# simulation / synthesis outputs
+*.log
+*.history
+*.shm/
+*.diag
+xcelium.d/
+xrun.*
+INCA_libs/
+.simvision/
+waves.shm/
+# genus run dirs & outputs
+syn/ver*/
+syn/outputs/
+syn/reports/
+syn/logs/
+fv/
+*.cmd
+*.cmd.atl
+# firmware build artifacts (imem.hex is kept; elf/bin are not)
+fw/firmware.elf
+fw/firmware.bin
+# scratch
+/tmp/
+*.vcd
+*.fsdb
+imem.hex
+!fw/imem.hex

@@ -6,7 +6,7 @@ open **SkyWater SKY130** process.
 
 A custom RV32I core hosts **MiniSA**, a 4×4 INT8 weight-stationary systolic
 array for GEMM/matmul, alongside UART, SPI, I²C and an Ethernet MII transmit MAC
-— all integrated on a simple memory-mapped bus and verified end to end.
+- all integrated on a simple memory-mapped bus and verified end to end.
 
 ![status](https://img.shields.io/badge/stage-synthesis%20%2B%20gate%20sim-green)
 ![pdk](https://img.shields.io/badge/PDK-SkyWater%20SKY130-blue)
@@ -14,9 +14,9 @@ array for GEMM/matmul, alongside UART, SPI, I²C and an Ethernet MII transmit MA
 
 ## Highlights
 - **RV32I 2-stage core** (own design) as the control host.
-- **MiniSA** — 4×4 INT8 weight-stationary systolic array, INT8→INT32 GEMM, with a start/busy/done handshake.
+- **MiniSA** - 4×4 INT8 weight-stationary systolic array, INT8→INT32 GEMM, with a start/busy/done handshake.
 - **Peripherals (original RTL):** UART TX, SPI master (4 CPOL/CPHA modes), I²C master (byte-level command engine), Ethernet 10/100 MII transmit MAC with hardware CRC-32 FCS and a dual-clock CDC frame buffer.
-- **sky130 SRAM macros** for instruction/data memory (synchronous macro made to look async via inverted-clock access — no pipeline changes).
+- **sky130 SRAM macros** for instruction/data memory (synchronous macro made to look async via inverted-clock access - no pipeline changes).
 - **Verified:** full-SoC RTL sim (CPU drives MiniSA, result checked against a golden model; every peripheral exercised through the CPU) and **post-synthesis gate-level sim** on the mapped netlist.
 
 ## Block diagram
@@ -94,13 +94,13 @@ NETLIST=syn/verN/outputs/riscv_minisa_soc_final.v ./sim/run_gate.sh
 - [x] RTL + full-SoC functional verification (golden-model checked)
 - [x] Logic synthesis on SKY130 (SS corner, SRAM macros, timing met @ 50 MHz)
 - [x] Post-synthesis gate-level simulation
-- [ ] Physical design — I/O pad ring, floorplan/macro placement, CTS, route (Innovus)
-- [ ] Signoff — post-route STA (SDF), LVS/DRC, GDS
+- [ ] Physical design - I/O pad ring, floorplan/macro placement, CTS, route (Innovus)
+- [ ] Signoff - post-route STA (SDF), LVS/DRC, GDS
 - [ ] UVM verification environment & coverage closure
 
 ## Notes
 - The SPI/I²C/Ethernet peripherals are **original RTL** implementing the standard
-  protocols — not copied from any textbook — and are free to reuse under MIT.
+  protocols - not copied from any textbook — and are free to reuse under MIT.
 - No PDK files, vendor libraries, or proprietary tool scripts are included; the
   flow reads the PDK from `$SKY130_LIBS_REF` at runtime. SKY130 is referenced by
   name only.

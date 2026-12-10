@@ -1,0 +1,17 @@
+#-----------------------------------------------------------------------------
+# mmmc.view -- single-corner multi-mode setup for first-pass block P&R.
+# One SS setup view (worst-case setup), matching the Genus corner.
+# Add an FF corner + a cap table for accurate hold/RC signoff later.
+#-----------------------------------------------------------------------------
+create_library_set -name ss_set -timing $LIB_SS
+
+create_constraint_mode -name func -sdc_files [list $SDC_FILE]
+
+# RC corner: no cap table yet -> Innovus uses LEF-based estimation (fine pre-signoff).
+# For signoff accuracy, add:  -cap_table <sky130 nom captable>
+create_rc_corner -name rc_nom -T 25
+
+create_delay_corner -name ss_dc -library_set ss_set -rc_corner rc_nom
+
+create_analysis_view -name ss_setup -delay_corner ss_dc -constraint_mode func
+set_analysis_view -setup {ss_setup} -hold {ss_setup}

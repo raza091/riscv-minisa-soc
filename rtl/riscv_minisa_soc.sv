@@ -4,7 +4,8 @@
 // dmem map: 0x0 RAM | 0x1 UART | 0x3 MiniSA | 0x5 SPI | 0x6 I2C | 0x7 Ethernet
 //=============================================================================
 module riscv_minisa_soc #(
-    parameter integer UART_CLKS_PER_BIT = 434,  // 50MHz/115200; override in TB
+    parameter integer UART_CLKS_PER_BIT  = 434, // dedicated UART0: 50MHz/115200
+    parameter integer UART1_CLKS_PER_BIT = 434, // configurable UART1 power-on default
     parameter integer SPI_CLKS_PER_HALF = 5,    // 5 MHz SCLK on 50 MHz
     parameter integer I2C_CLKS_PER_PHASE = 125  // 100 kbps on 50 MHz
 )(
@@ -15,7 +16,8 @@ module riscv_minisa_soc #(
     input  wire        prog_we_i,
     input  wire [31:0] prog_addr_i,
     input  wire [31:0] prog_data_i,
-    output wire uart_tx_o,
+    output wire uart_tx_o,      // UART0 (dedicated)
+    output wire uart1_tx_o,     // UART1 (runtime-configurable baud)
     // SPI master pins
     output wire spi_sclk_o,
     output wire spi_cs_no,
@@ -55,6 +57,7 @@ module riscv_minisa_soc #(
     wire [3:0] region = dmem_addr[31:28];
     wire sel_ram  = (region == 4'h0);
     wire sel_uart = (region == 4'h1);
+    wire sel_uart1= (region == 4'h2);
     wire sel_sa   = (region == 4'h3);
     wire sel_spi  = (region == 4'h5);
     wire sel_i2c  = (region == 4'h6);
@@ -72,6 +75,14 @@ module riscv_minisa_soc #(
         .req_i(dmem_req & sel_uart), .we_i(dmem_we),
         .addr_i(dmem_addr), .wdata_i(dmem_wdata),
         .rdata_o(uart_rdata), .tx_o(uart_tx_o)
+    );
+
+    wire [31:0] uart1_rdata;
+    uart_cfg #(.CLKS_PER_BIT(UART1_CLKS_PER_BIT)) u_uart1 (
+        .clk_i(clk_i), .rst_ni(rst_ni),
+        .req_i(dmem_req & sel_uart1), .we_i(dmem_we),
+        .addr_i(dmem_addr), .wdata_i(dmem_wdata),
+        .rdata_o(uart1_rdata), .tx_o(uart1_tx_o)
     );
 
     wire [31:0] sa_rdata;
@@ -110,6 +121,7 @@ module riscv_minisa_soc #(
 
     assign dmem_rdata = sel_sa   ? sa_rdata   :
                         sel_uart ? uart_rdata :
+                        sel_uart1? uart1_rdata:
                         sel_spi  ? spi_rdata  :
                         sel_i2c  ? i2c_rdata  :
                         sel_eth  ? eth_rdata  :

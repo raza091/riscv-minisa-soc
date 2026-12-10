@@ -7,6 +7,10 @@ catch { set_db design_process_node 130 }
 catch { set_db delaycal_enable_si true }
 catch { set_db timing_analysis_type ocv }
 
+# declare the single-supply power/ground nets so VPWR/VGND exist in the design
+catch { set_db init_power_nets  $PWR_NET }
+catch { set_db init_ground_nets $GND_NET }
+
 # ---- read design (Stylus command-based) ----
 read_mmmc     $LOCAL_DIR/scripts/mmmc.view
 read_physical -lef $LEF_FILES
@@ -27,14 +31,15 @@ foreach p $DONT_USE_PATTERNS {
 }
 catch { report_dont_use > $REPORTS_DIR/01_dont_use.rpt }
 
-# ---- global PG connections (sky130 pins) ----
-connect_global_net $PWR_NET -type pg_pin -pin_base_name VPWR -all
-connect_global_net $GND_NET -type pg_pin -pin_base_name VGND -all
-connect_global_net $PWR_NET -type tie_hi -all
-connect_global_net $GND_NET -type tie_lo -all
+# ---- global PG connections (guarded; macro PG pin names vary) ----
+catch { connect_global_net $PWR_NET -type pg_pin -pin_base_name VPWR -all }
+catch { connect_global_net $GND_NET -type pg_pin -pin_base_name VGND -all }
+catch { connect_global_net $PWR_NET -type tie_hi -all }
+catch { connect_global_net $GND_NET -type tie_lo -all }
 
 catch { check_design -type all > $REPORTS_DIR/01_check_design.rpt }
 catch { report_timing -nworst 1 > $REPORTS_DIR/01_import_timing.rpt }
-puts "IMPORT: [llength [get_db insts]] insts; macros: [get_db insts *u_macro* .name]"
+catch { puts "IMPORT: [llength [get_db insts]] insts" }
+catch { puts "MACROS: [get_db [get_db insts *u_macro*] .name]" }
 
 save_step 01_import

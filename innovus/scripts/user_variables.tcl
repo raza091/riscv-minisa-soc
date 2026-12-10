@@ -66,7 +66,7 @@ set CORE_UTIL   0.45
 set ASPECT      1.0
 set CORE_MARGIN 20.0     ;# core-to-die on all sides (room for the power ring)
 set MACRO_HALO  15.0     ;# keep-out around each SRAM macro
-set MACRO_ORIENT MX      ;# flip so SRAM pins (native top) face the core below
+set MACRO_ORIENT R0      ;# vertical flip of MX (swaps which edge the pins sit on)
 
 # CPU count (name differs by Innovus UI/version; non-fatal if neither matches)
 if {[catch {set_multi_cpu_usage -local_cpu 4}]} { catch {setMultiCpuUsage -localCpu 4} }

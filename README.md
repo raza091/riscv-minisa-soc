@@ -25,16 +25,16 @@ instruction/data memory.
 ## Block diagram
 ```mermaid
 flowchart LR
-    CPU[RV32I core\n2-stage] --- IMEM[(IMEM 1KB\nSRAM macro)]
+    CPU[RV32I core<br/>2-stage] --- IMEM[(IMEM 1KB<br/>SRAM macro)]
     CPU --- BUS{{MMIO bus}}
-    BUS --- DMEM[(DMEM 2KB\nSRAM macro)]
-    BUS --- MiniSA[MiniSA\n4x4 INT8 array]
-    BUS --- UART0[UART0\ndedicated]
-    BUS --- UART1[UART1\nconfigurable]
+    BUS --- DMEM[(DMEM 2KB<br/>SRAM macro)]
+    BUS --- MiniSA[MiniSA<br/>4x4 INT8 array]
+    BUS --- UART0[UART0<br/>dedicated]
+    BUS --- UART1[UART1<br/>configurable]
     BUS --- SPI[SPI]
     BUS --- I2C[I2C]
-    BUS --- ETH[Ethernet\nMII TX + CRC32]
-    DMA[DMA\n2-ch block + feed] -. master .- BUS
+    BUS --- ETH[Ethernet<br/>MII TX + CRC32]
+    DMA[DMA<br/>2-ch block + feed] -. master .- BUS
     ETH -. tx_clk .- PHY[(PHY)]
 ```
 

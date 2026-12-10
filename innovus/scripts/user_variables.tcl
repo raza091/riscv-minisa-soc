@@ -62,7 +62,7 @@ set DONT_USE_CELLS {
 set DONT_USE_PATTERNS {*__lpflow* *probe* *__sdf* *__sdlclk*}
 
 # ---- floorplan knobs ----
-set CORE_UTIL   0.50
+set CORE_UTIL   0.45
 set ASPECT      1.0
 set CORE_MARGIN 20.0     ;# core-to-die on all sides (room for the power ring)
 set MACRO_HALO  15.0     ;# keep-out around each SRAM macro

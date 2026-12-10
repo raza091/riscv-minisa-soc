@@ -13,8 +13,8 @@ create_constraint_mode -name func -sdc_files [list $SDC_FILE]
 create_rc_corner -name rc_max -temperature 100    ;# worst-case (setup)
 create_rc_corner -name rc_min -temperature -40    ;# best-case  (hold)
 
-create_delay_corner -name ss_dc -library_set ss_set -rc_corner rc_max
-create_delay_corner -name ff_dc -library_set ff_set -rc_corner rc_min
+create_delay_corner -name ss_dc -early_library_set ss_set -late_library_set ss_set -rc_corner rc_max
+create_delay_corner -name ff_dc -early_library_set ff_set -late_library_set ff_set -rc_corner rc_min
 
 create_analysis_view -name setup_view -delay_corner ss_dc -constraint_mode func
 create_analysis_view -name hold_view  -delay_corner ff_dc -constraint_mode func

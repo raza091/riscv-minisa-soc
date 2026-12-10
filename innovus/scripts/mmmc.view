@@ -10,8 +10,8 @@ create_library_set -name ff_set -timing $LIB_FF
 
 create_constraint_mode -name func -sdc_files [list $SDC_FILE]
 
-create_rc_corner -name rc_max -T 100    ;# worst-case (setup)
-create_rc_corner -name rc_min -T -40    ;# best-case  (hold)
+create_rc_corner -name rc_max -temperature 100    ;# worst-case (setup)
+create_rc_corner -name rc_min -temperature -40    ;# best-case  (hold)
 
 create_delay_corner -name ss_dc -library_set ss_set -rc_corner rc_max
 create_delay_corner -name ff_dc -library_set ff_set -rc_corner rc_min

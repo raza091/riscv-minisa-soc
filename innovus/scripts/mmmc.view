@@ -1,5 +1,6 @@
 #-----------------------------------------------------------------------------
 # mmmc.view -- multi-corner: SLOW (setup) + FAST (hold).
+# Stylus chain: library_set -> timing_condition -> delay_corner -> analysis_view
 #   setup view : SS std cells, worst RC   -> setup checks
 #   hold  view : FF std cells, best  RC   -> hold checks
 # RC corners have no cap table yet (LEF-based estimation); add the sky130 cap
@@ -8,13 +9,16 @@
 create_library_set -name ss_set -timing $LIB_SS
 create_library_set -name ff_set -timing $LIB_FF
 
+create_timing_condition -name ss_tc -library_sets {ss_set}
+create_timing_condition -name ff_tc -library_sets {ff_set}
+
 create_constraint_mode -name func -sdc_files [list $SDC_FILE]
 
 create_rc_corner -name rc_max -temperature 100    ;# worst-case (setup)
 create_rc_corner -name rc_min -temperature -40    ;# best-case  (hold)
 
-create_delay_corner -name ss_dc -early_library_set ss_set -late_library_set ss_set -rc_corner rc_max
-create_delay_corner -name ff_dc -early_library_set ff_set -late_library_set ff_set -rc_corner rc_min
+create_delay_corner -name ss_dc -timing_condition ss_tc -rc_corner rc_max
+create_delay_corner -name ff_dc -timing_condition ff_tc -rc_corner rc_min
 
 create_analysis_view -name setup_view -delay_corner ss_dc -constraint_mode func
 create_analysis_view -name hold_view  -delay_corner ff_dc -constraint_mode func

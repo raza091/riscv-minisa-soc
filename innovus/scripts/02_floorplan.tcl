@@ -26,8 +26,8 @@ set nw1 [expr {$c-$a}] ; set nh1 [expr {$d-$b}]
 # Defaults assume native pins on the macro's top edge, so these put the pins on
 # the INNER side (facing the center). If the pins end up facing OUTWARD, swap the
 # two values (ORIENT_L <-> ORIENT_R).
-set ORIENT_L R270
-set ORIENT_R R90
+set ORIENT_L R90     ;# left  macro: pins on its RIGHT edge -> face center
+set ORIENT_R R270    ;# right macro: pins on its LEFT  edge -> face center
 set w0 $nh0 ; set h0 $nw0
 set w1 $nh1 ; set h1 $nw1
 

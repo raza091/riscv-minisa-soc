@@ -7,7 +7,7 @@ create_floorplan -site unithd \
     -core_density_size [list $ASPECT $CORE_UTIL $CORE_MARGIN $CORE_MARGIN $CORE_MARGIN $CORE_MARGIN]
 
 # ---- place the SRAM macros along the top edge, side by side ----
-set cb [join [dbget top.fplan.coreBox]]
+set cb [join [get_db current_design .core_bbox]]
 lassign $cb cllx clly curx cury
 set cw [expr {$curx - $cllx}]
 set ch [expr {$cury - $clly}]

@@ -25,3 +25,11 @@ fw/firmware.bin
 *.fsdb
 imem.hex
 !fw/imem.hex
+
+# Innovus P&R: generated inputs (netlist/SDC) and run artifacts stay out
+innovus/inputs/netlist/*.v
+innovus/inputs/sdc/*.sdc
+innovus/run*/
+innovus/*/outputs/
+innovus/*/reports/
+innovus/*/logs/

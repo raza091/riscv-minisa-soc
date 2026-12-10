@@ -6,16 +6,28 @@
 create_floorplan -site unithd \
     -core_density_size [list $ASPECT $CORE_UTIL $CORE_MARGIN $CORE_MARGIN $CORE_MARGIN $CORE_MARGIN]
 
-# ---- place the SRAM macros along the top edge, side by side ----
+# ---- place the SRAM macros top-anchored, side by side (fit inside the core) ----
 set cb [join [get_db current_design .core_bbox]]
 lassign $cb cllx clly curx cury
 set cw [expr {$curx - $cllx}]
 set ch [expr {$cury - $clly}]
-set my  [expr {$clly + 0.60*$ch}]           ;# upper band of the core
-set m0x [expr {$cllx + 0.06*$cw}]
-set m1x [expr {$cllx + 0.54*$cw}]
-place_inst [lindex $SRAM_INSTS 0] $m0x $my R0
-place_inst [lindex $SRAM_INSTS 1] $m1x $my R0
+
+set m0 [lindex $SRAM_INSTS 0]
+set m1 [lindex $SRAM_INSTS 1]
+set b0 [join [get_db [get_db insts $m0] .base_cell.bbox]]
+set b1 [join [get_db [get_db insts $m1] .base_cell.bbox]]
+lassign $b0 bx0 by0 bx1 by1 ; set w0 [expr {$bx1-$bx0}] ; set h0 [expr {$by1-$by0}]
+lassign $b1 cx0 cy0 cx1 cy1 ; set w1 [expr {$cx1-$cx0}] ; set h1 [expr {$cy1-$cy0}]
+
+# lower-left so each macro's TOP sits MACRO_HALO below the core top; left-aligned
+set gap 30
+set x0 [expr {$cllx + $MACRO_HALO}]
+set y0 [expr {$cury - $MACRO_HALO - $h0}]
+set x1 [expr {$x0 + $w0 + $gap}]
+set y1 [expr {$cury - $MACRO_HALO - $h1}]
+place_inst $m0 $x0 $y0 R0
+place_inst $m1 $x1 $y1 R0
+puts "MACRO FIT: core ${cw}x${ch}; m0 ${w0}x${h0}@($x0,$y0); m1 ${w1}x${h1}@($x1,$y1); right_edge [expr {$x1+$w1}] vs core_right [expr {$curx-$MACRO_HALO}]"
 
 foreach m $SRAM_INSTS {
     create_place_halo -insts $m -halo_deltas "$MACRO_HALO $MACRO_HALO $MACRO_HALO $MACRO_HALO"

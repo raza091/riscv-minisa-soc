@@ -28,6 +28,7 @@ catch { add_well_taps -cell $TAP_CELL -cell_interval 25 -prefix WELLTAP }
 # ---- IO pins spread on the die edges ----
 catch { assign_io_pins -pins [get_db ports .name] }
 
-report_floorplan      > $REPORTS_DIR/02_floorplan.rpt
-check_design -type floorplan > $REPORTS_DIR/02_check_fp.rpt
+catch { write_floorplan $OUTPUTS_DIR/02_floorplan.fp }
+catch { report_floorplan > $REPORTS_DIR/02_floorplan.rpt }
+catch { check_design -type floorplan > $REPORTS_DIR/02_check_fp.rpt }
 save_step 02_floorplan

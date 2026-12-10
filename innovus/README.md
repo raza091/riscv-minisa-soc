@@ -18,12 +18,15 @@ innovus/
     user_variables.tcl     design/paths/corners/clock, cell lists, dont_use, knobs
     mmmc.view              SLOW (SS, setup) + FAST (FF, hold) corners
     01_import.tcl          process node, SI-aware, read design, set_dont_use
-    02_floorplan.tcl       die from utilization, place SRAM macros + halos, taps, pins
+    02_floorplan.tcl       die from utilization, connectivity-driven macro placement, taps, pins
     03_powerplan.tcl       core ring (met4/met5), met4 stripes, follow-pins + macro PG
-    04_place.tcl           timing-driven place, congestion + pre-CTS RC extraction report
-    05_cts.tcl             CCOpt: clk buf/inv cell lists + 2W/2S non-default rule
-    06_route.tcl           timing + SI driven route, antenna fix + diode insertion
-    07_signoff.tcl         post-route extract, setup+hold opt, fillers, netlist/SPEF/SDF/GDS
+    04_place.tcl           timing-driven std-cell placement + pre-CTS opt, congestion
+    05_prects_route.tcl    early global route + pre-CTS RC extraction + timing
+    06_cts.tcl             CCOpt: clk buf/inv cell lists + 2W/2S NDR, post-CTS opt
+    07_route.tcl           timing + SI driven detailed route, antenna fix + diode insertion
+    08_postroute_opt.tcl   post-route RC extract + setup/hold optimization
+    09_fillers.tcl         filler cells + metal fill (density)
+    10_signoff.tcl         signoff STA (setup+hold) + DRC + netlist/SPEF/SDF/GDS
   inputs/
     netlist/riscv_minisa_soc.v   <- copy the Genus gate netlist here (not committed)
     sdc/riscv_minisa_soc.sdc     <- copy the synthesis SDC here (not committed)

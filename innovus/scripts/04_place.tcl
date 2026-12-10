@@ -1,22 +1,15 @@
 #-----------------------------------------------------------------------------
-# 04_place.tcl -- timing-driven placement + pre-CTS optimization,
-# congestion report, and pre-CTS RC extraction report.
+# 04_place.tcl -- standard-cell placement + pre-CTS optimization (timing driven).
+# Macros are fixed from floorplan; this places the logic around them.
 #-----------------------------------------------------------------------------
 set_db place_global_timing_effort high      ;# timing-driven placement
 set_db place_global_cong_effort   auto
-set_db opt_fix_fanout_load        true
+catch { set_db opt_fix_fanout_load true }
 
-place_opt_design
+place_opt_design                             ;# place + pre-CTS optimization
 
-# ---- congestion ----
-report_congestion            > $REPORTS_DIR/04_congestion.rpt
-report_congestion -hotspot  >> $REPORTS_DIR/04_congestion.rpt
-
-# ---- pre-CTS RC extraction + timing ----
-set_db extract_rc_engine pre_route
-extract_rc
-write_parasitics -spef_file $OUTPUTS_DIR/04_preCTS.spef
-report_timing -setup -path_type full_clock -nworst 5 > $REPORTS_DIR/04_preCTS_timing_setup.rpt
-report_timing -hold  -path_type full_clock -nworst 5 > $REPORTS_DIR/04_preCTS_timing_hold.rpt
-
+report_congestion               > $REPORTS_DIR/04_congestion.rpt
+catch { check_place             > $REPORTS_DIR/04_check_place.rpt }
+report_timing -setup -nworst 5  > $REPORTS_DIR/04_place_setup.rpt
+report_timing -hold  -nworst 5  > $REPORTS_DIR/04_place_hold.rpt
 save_step 04_place

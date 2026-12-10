@@ -28,6 +28,12 @@ foreach m $SRAM_INSTS {
 puts "MACRO PLACEMENT (connectivity-driven):"
 foreach m $SRAM_INSTS { puts "  $m  @ [get_db insts $m .location]  orient [get_db insts $m .orient]" }
 
+# clear the trial std-cell placement so the floorplan is macros-only
+# (stage 04 does the real standard-cell placement). Macros stay fixed.
+if {[catch {set_db [get_db insts -if {!.base_cell.is_block}] .place_status unplaced}]} {
+    catch {set_db [get_db insts -if {.is_macro == false}] .place_status unplaced}
+}
+
 # ---- well taps + IO pins ----
 catch { add_well_taps -cell $TAP_CELL -cell_interval 25 -prefix WELLTAP }
 catch { assign_io_pins -pins [get_db ports .name] }

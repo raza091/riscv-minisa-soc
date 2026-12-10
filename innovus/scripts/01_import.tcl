@@ -1,22 +1,17 @@
 #-----------------------------------------------------------------------------
-# 01_import.tcl -- process node, SI-aware setup, read design, dont_use.
-# Optional global settings are guarded (attr/command names vary by version).
+# 01_import.tcl -- Stylus Common UI import: read MMMC + LEF + netlist,
+# init_design, process node, SI-aware, dont_use.
 #-----------------------------------------------------------------------------
-# process node (newer attr; fall back to legacy setDesignMode)
-if {[catch {set_db design_process_node 130}]} { catch {setDesignMode -process 130} }
+# optional global settings (attr names vary across versions; non-fatal)
+catch { set_db design_process_node 130 }
+catch { set_db delaycal_enable_si true }
+catch { set_db timing_analysis_type ocv }
 
-# SI-aware delay calc + OCV (non-fatal if the attr name differs here)
-if {[catch {set_db delaycal_enable_si true}]}  { catch {setDelayCalMode -SIAware true} }
-if {[catch {set_db timing_analysis_type ocv}]} { catch {setAnalysisMode -analysisType onChipVariation} }
-
-# ---- read LEF + netlist + MMMC, build design ----
-set_db init_lef_files    $LEF_FILES
-set_db init_mmmc_file    "$LOCAL_DIR/scripts/mmmc.view"
-set_db init_verilog      $NETLIST
-set_db init_top_cell     $DESIGN
-set_db init_power_nets   $PWR_NET
-set_db init_ground_nets  $GND_NET
-init_design
+# ---- read design (Stylus command-based) ----
+read_mmmc     $LOCAL_DIR/scripts/mmmc.view
+read_physical -lef $LEF_FILES
+read_netlist  $NETLIST
+if {[catch {init_design -top $DESIGN}]} { init_design }
 
 # ---- dont_use: weakest buffers/inverters + scan/low-power/delay cells ----
 foreach c $DONT_USE_CELLS {

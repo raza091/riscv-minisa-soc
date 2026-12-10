@@ -2,10 +2,9 @@
 # 02_floorplan.tcl -- die/core from utilization, place the two SRAM macros,
 # halos, well-taps, IO pins.
 #-----------------------------------------------------------------------------
+# -core_density_size = {aspectRatio rowDensity left bottom right top}
 create_floorplan -site unithd \
-    -core_density_size [list $CORE_UTIL $ASPECT] \
-    -core_to_left $CORE_MARGIN -core_to_right  $CORE_MARGIN \
-    -core_to_top  $CORE_MARGIN -core_to_bottom $CORE_MARGIN
+    -core_density_size [list $ASPECT $CORE_UTIL $CORE_MARGIN $CORE_MARGIN $CORE_MARGIN $CORE_MARGIN]
 
 # ---- place the SRAM macros along the top edge, side by side ----
 set cb [join [dbget top.fplan.coreBox]]

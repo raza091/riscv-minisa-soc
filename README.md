@@ -4,8 +4,8 @@ An open-source **RISC-V SoC with an INT8 systolic-array AI accelerator**, taken
 from RTL through logic synthesis and gate-level verification on the open
 **SkyWater SKY130** process.
 
-A custom RV32I core hosts **MiniSA** — a 4×4 INT8 weight-stationary systolic
-array for GEMM/matmul — alongside UART (×2), SPI, I²C and an Ethernet MII
+A custom RV32I core hosts **MiniSA** - a 4×4 INT8 weight-stationary systolic
+array for GEMM/matmul - alongside UART (×2), SPI, I²C and an Ethernet MII
 transmit MAC, integrated on a memory-mapped bus with SKY130 SRAM macros for
 instruction/data memory.
 
@@ -16,10 +16,10 @@ instruction/data memory.
 
 ## Highlights
 - **RV32I 2-stage core** (own design) as the control host.
-- **MiniSA** — 4×4 INT8 weight-stationary systolic array, INT8→INT32 GEMM, start/busy/done handshake.
+- **MiniSA** - 4×4 INT8 weight-stationary systolic array, INT8→INT32 GEMM, start/busy/done handshake.
 - **Peripherals (original RTL):** dedicated UART, a second **runtime-baud-configurable UART**, SPI master (4 CPOL/CPHA modes), I²C master (byte-level command engine), Ethernet 10/100 MII transmit MAC with hardware CRC-32 and a dual-clock CDC frame buffer.
 - **SKY130 SRAM macros** for IMEM/DMEM, with a **full-cycle synchronous memory interface** (1-cycle load stall) — closes timing with margin.
-- **DMA engine** — 2-channel, descriptor-programmed block mover (memory↔memory, memory↔peripheral stream, and MiniSA feed/result), with a CPU-stall bus handoff so the core yields the single-cycle bus during a transfer.
+- **DMA engine** - 2-channel, descriptor-programmed block mover (memory↔memory, memory↔peripheral stream, and MiniSA feed/result), with a CPU-stall bus handoff so the core yields the single-cycle bus during a transfer.
 - **Verified:** full-SoC RTL sim (CPU drives MiniSA, result checked vs a golden model; every peripheral exercised through the CPU), a **DMA→MiniSA** check (DMA feeds the array from DMEM and the result matches the golden), and **post-synthesis gate-level sim** on the mapped netlist.
 
 ## Block diagram

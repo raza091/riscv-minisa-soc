@@ -1,37 +1,48 @@
 #-----------------------------------------------------------------------------
-# 02_floorplan.tcl -- professional, connectivity-driven macro placement.
-# create_floorplan, then place_design co-places the standard cells AND the two
-# SRAM macros from the netlist (position + orientation chosen to minimize wire
-# to each memory's connected logic). Macros are then fixed with halos. The trial
-# std-cell placement is kept so the floorplan reflects the real design; stage 04
-# refines it.
+# 02_floorplan.tcl -- fixed-dimension core (CORE_W x CORE_H), two SRAM macros
+# stacked vertically and centered: imem on top, dmem on bottom. Halos, well-taps,
+# IO pins. Standard cells are left unplaced (stage 04 places them).
 #-----------------------------------------------------------------------------
-# -core_density_size = {aspectRatio rowDensity left bottom right top}
+# -core_size = {width height left bottom right top}
 create_floorplan -site unithd \
-    -core_density_size [list $ASPECT $CORE_UTIL $CORE_MARGIN $CORE_MARGIN $CORE_MARGIN $CORE_MARGIN]
+    -core_size [list $CORE_W $CORE_H $CORE_MARGIN $CORE_MARGIN $CORE_MARGIN $CORE_MARGIN]
 
-# keep standard cells a little clear of the macros during placement
-catch { set_db place_global_max_density 0.9 }
-catch { set_db place_detail_legalization_inst_gap 2 }
+set cb [join [get_db current_design .core_bbox]]
+lassign $cb cllx clly curx cury
+set cw [expr {$curx - $cllx}]
+set ch [expr {$cury - $clly}]
 
-# ---- connectivity-driven placement (macros are movable -> placed by wirelength) ----
-if {[catch {place_design -concurrent_macros} e]} {
-    puts "NOTE: place_design -concurrent_macros not supported ($e); trying plain place_design"
-    place_design
+set m0 [lindex $SRAM_INSTS 0]   ;# imem -> top
+set m1 [lindex $SRAM_INSTS 1]   ;# dmem -> bottom
+
+# macro footprints in the chosen orientation (R0/R180 keep w/h; R90/R270 swap)
+set b0 [join [get_db [get_db insts $m0] .base_cell.bbox]] ; lassign $b0 a b c d
+set nw0 [expr {$c-$a}] ; set nh0 [expr {$d-$b}]
+set b1 [join [get_db [get_db insts $m1] .base_cell.bbox]] ; lassign $b1 a b c d
+set nw1 [expr {$c-$a}] ; set nh1 [expr {$d-$b}]
+if {$MACRO_ORIENT in {R90 R270 MX90 MY90}} {
+    set w0 $nh0 ; set h0 $nw0 ; set w1 $nh1 ; set h1 $nw1
+} else {
+    set w0 $nw0 ; set h0 $nh0 ; set w1 $nw1 ; set h1 $nh1
 }
 
-# ---- lock the macros + keep-out halos for routing/power ----
+# imem: top, horizontally centered
+set x0 [expr {$cllx + ($cw - $w0)/2.0}]
+set y0 [expr {$cury - $MACRO_HALO - $h0}]
+# dmem: bottom, horizontally centered
+set x1 [expr {$cllx + ($cw - $w1)/2.0}]
+set y1 [expr {$clly + $MACRO_HALO}]
+
+place_inst $m0 $x0 $y0 $MACRO_ORIENT
+place_inst $m1 $x1 $y1 $MACRO_ORIENT
+
+set vgap [expr {$y0 - ($y1 + $h1)}]
+puts "MACRO FIT: core ${cw}x${ch}; imem ${w0}x${h0}@($x0,$y0); dmem ${w1}x${h1}@($x1,$y1); vgap_between ${vgap} um"
+
+# ---- halos + fix ----
 foreach m $SRAM_INSTS {
+    create_place_halo -insts $m -halo_deltas "$MACRO_HALO $MACRO_HALO $MACRO_HALO $MACRO_HALO"
     set_db [get_db insts $m] .place_status fixed
-    catch { create_place_halo -insts $m -halo_deltas "$MACRO_HALO $MACRO_HALO $MACRO_HALO $MACRO_HALO" }
-}
-puts "MACRO PLACEMENT (connectivity-driven):"
-foreach m $SRAM_INSTS { puts "  $m  @ [get_db insts $m .location]  orient [get_db insts $m .orient]" }
-
-# clear the trial std-cell placement so the floorplan is macros-only
-# (stage 04 does the real standard-cell placement). Macros stay fixed.
-if {[catch {set_db [get_db insts -if {!.base_cell.is_block}] .place_status unplaced}]} {
-    catch {set_db [get_db insts -if {.is_macro == false}] .place_status unplaced}
 }
 
 # ---- well taps + IO pins ----
@@ -39,5 +50,4 @@ catch { add_well_taps -cell $TAP_CELL -cell_interval 25 -prefix WELLTAP }
 catch { assign_io_pins -pins [get_db ports .name] }
 
 catch { write_floorplan $OUTPUTS_DIR/02_floorplan.fp }
-catch { report_congestion > $REPORTS_DIR/02_congestion.rpt }
 save_step 02_floorplan

@@ -62,11 +62,11 @@ set DONT_USE_CELLS {
 set DONT_USE_PATTERNS {*__lpflow* *probe* *__sdf* *__sdlclk*}
 
 # ---- floorplan knobs ----
-set CORE_UTIL   0.60
-set ASPECT      1.0
+set CORE_W      900.0    ;# core width  (um) - set by dimension
+set CORE_H      1300.0   ;# core height (um)
 set CORE_MARGIN 20.0     ;# core-to-die on all sides (room for the power ring)
 set MACRO_HALO  15.0     ;# keep-out around each SRAM macro
-set MACRO_ORIENT R0      ;# vertical flip of MX (swaps which edge the pins sit on)
+set MACRO_ORIENT R0      ;# per-macro orientation (R0/R90/R180/R270/MX/MY...)
 
 # CPU count (name differs by Innovus UI/version; non-fatal if neither matches)
 if {[catch {set_multi_cpu_usage -local_cpu 4}]} { catch {setMultiCpuUsage -localCpu 4} }

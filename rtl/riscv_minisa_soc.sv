@@ -35,18 +35,35 @@ module riscv_minisa_soc #(
 );
     wire        imem_req;
     wire [31:0] imem_addr, imem_rdata;
+    // CPU bus-master outputs (pre-arbitration)
+    wire        cpu_req, cpu_we;
+    wire [3:0]  cpu_be;
+    wire [31:0] cpu_addr, cpu_wdata;
+    // shared data bus (driven by CPU, or by DMA while it owns the bus)
     wire        dmem_req, dmem_we;
     wire [3:0]  dmem_be;
     wire [31:0] dmem_addr, dmem_wdata, dmem_rdata;
+    // DMA master outputs + handoff
+    wire        dma_active, dma_req, dma_we;
+    wire [3:0]  dma_be;
+    wire [31:0] dma_addr, dma_wdata, dma_cfg_rdata;
 
     riscv_2s_top u_cpu (
         .clk_i(clk_i), .rst_ni(rst_ni),
         .imem_req_o(imem_req), .imem_addr_o(imem_addr),
         .imem_gnt_i(1'b1),     .imem_rdata_i(imem_rdata),
-        .dmem_req_o(dmem_req), .dmem_we_o(dmem_we), .dmem_be_o(dmem_be),
-        .dmem_addr_o(dmem_addr), .dmem_wdata_o(dmem_wdata),
-        .dmem_gnt_i(1'b1),     .dmem_rdata_i(dmem_rdata)
+        .dmem_req_o(cpu_req), .dmem_we_o(cpu_we), .dmem_be_o(cpu_be),
+        .dmem_addr_o(cpu_addr), .dmem_wdata_o(cpu_wdata),
+        .dmem_gnt_i(1'b1),     .dmem_rdata_i(dmem_rdata),
+        .dma_stall_i(dma_active)
     );
+
+    // Bus arbitration: DMA owns the bus while active; the core is stalled.
+    assign dmem_req   = dma_active ? dma_req   : cpu_req;
+    assign dmem_we    = dma_active ? dma_we    : cpu_we;
+    assign dmem_be    = dma_active ? dma_be    : cpu_be;
+    assign dmem_addr  = dma_active ? dma_addr  : cpu_addr;
+    assign dmem_wdata = dma_active ? dma_wdata : cpu_wdata;
 
     imem #(.AW(12)) u_imem (
         .clk_i(clk_i),
@@ -59,6 +76,8 @@ module riscv_minisa_soc #(
     wire sel_uart = (region == 4'h1);
     wire sel_uart1= (region == 4'h2);
     wire sel_sa   = (region == 4'h3);
+    wire sel_dma  = (region == 4'h4);
+    wire cpu_sel_dma = (cpu_addr[31:28] == 4'h4);  // CPU-side config access
     wire sel_spi  = (region == 4'h5);
     wire sel_i2c  = (region == 4'h6);
     wire sel_eth  = (region == 4'h7);
@@ -119,9 +138,22 @@ module riscv_minisa_soc #(
         .mii_txd(eth_mii_txd_o), .mii_tx_en(eth_mii_tx_en_o)
     );
 
+    // DMA: config slave on the CPU side, bus master onto the shared bus.
+    dma u_dma (
+        .clk_i(clk_i), .rst_ni(rst_ni),
+        .cfg_req_i(cpu_req & cpu_sel_dma), .cfg_we_i(cpu_we),
+        .cfg_addr_i(cpu_addr), .cfg_wdata_i(cpu_wdata),
+        .cfg_rdata_o(dma_cfg_rdata),
+        .m_active_o(dma_active),
+        .m_req_o(dma_req), .m_we_o(dma_we), .m_be_o(dma_be),
+        .m_addr_o(dma_addr), .m_wdata_o(dma_wdata),
+        .m_rdata_i(dmem_rdata)
+    );
+
     assign dmem_rdata = sel_sa   ? sa_rdata   :
                         sel_uart ? uart_rdata :
                         sel_uart1? uart1_rdata:
+                        sel_dma  ? dma_cfg_rdata :
                         sel_spi  ? spi_rdata  :
                         sel_i2c  ? i2c_rdata  :
                         sel_eth  ? eth_rdata  :

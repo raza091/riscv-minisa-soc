@@ -20,7 +20,7 @@ flowchart LR
         SPI[SPI master]
         I2C[I2C master]
         ETH[Ethernet MII TX MAC<br/>+ CRC-32]
-        DMA[DMA engine<br/>planned]
+        DMA[DMA engine<br/>2-channel]
         CPU --- IMEM
         CPU --- BUS
         BUS --- DMEM
@@ -30,17 +30,16 @@ flowchart LR
         BUS --- SPI
         BUS --- I2C
         BUS --- ETH
-        DMA -. master via CPU/DMA arbiter .-> BUS
+        DMA -. bus master .-> BUS
         BUS -. "ctrl/status @0x4" .-> DMA
     end
     ETH -. tx_clk .- PHY[(Ethernet PHY)]
-    classDef planned stroke-dasharray:5 5,fill:#f6f6f6,color:#555;
-    class DMA planned;
 ```
 
-> Solid blocks are implemented today; the dashed **DMA engine** is the next
-> stage. Adding a DMA master means inserting a small CPU/DMA arbiter in front
-> of the single-cycle bus (the core currently drives the bus directly).
+> The CPU and the DMA are both bus masters. The DMA uses a **CPU-stall
+> handoff**: when a transfer starts the core is held and the DMA owns the
+> single-cycle bus until the transfer finishes, so no multi-master arbiter is
+> needed.
 
 ## Memory map (region = top nibble of the data address)
 | Region | Base         | Block                      |
@@ -49,7 +48,7 @@ flowchart LR
 | 0x1    | 0x1000_0000  | UART0 TX (fixed baud)      |
 | 0x2    | 0x2000_0000  | UART1 TX (runtime baud)    |
 | 0x3    | 0x3000_0000  | MiniSA                     |
-| 0x4    | 0x4000_0000  | DMA engine (planned)       |
+| 0x4    | 0x4000_0000  | DMA engine (2-channel)     |
 | 0x5    | 0x5000_0000  | SPI master                 |
 | 0x6    | 0x6000_0000  | I2C master                 |
 | 0x7    | 0x7000_0000  | Ethernet MAC               |
@@ -66,6 +65,23 @@ read latency with a single load stall. This moved the critical path off the
 memory write and lifted the achievable frequency (see Clocking).
 `rtl/mem/sky130_sram_models.v` is a behavioral model for simulation only;
 synthesis binds the real macro `.lib`.
+
+## DMA engine
+`rtl/peripherals/dma.v` is a 2-channel block mover at region 0x4. Each channel
+has `SRC`, `DST`, `LEN` (words) and a `CTRL` with a self-clearing `start` plus
+`src_fixed` / `dst_fixed` mode bits; `STATUS` reports busy/done. With an address
+fixed, that side streams to/from a single port (e.g. a peripheral FIFO or a
+MiniSA register bank); otherwise it post-increments. One transfer runs at a time
+(channel 0 has priority) and each word is read-then-written, honouring the
+one-cycle synchronous read latency of the SRAM-backed memory.
+
+Integration uses a **CPU-stall handoff** rather than a multi-master arbiter: the
+`start` write raises `m_active`, which both stalls the core (an added
+`dma_stall_i` into `riscv_2s_top`, OR-ed into the pipeline stall and freezing the
+load FSM) and muxes the single-cycle bus master over to the DMA. When the
+transfer completes the core resumes. This keeps the bus simple and is verified
+feeding MiniSA from DMEM with the result matching the direct-fed golden
+(`sim/run_dma.sh`).
 
 ## Clocking
 - `clk_i` — system clock (50 MHz first target; meets timing to ~91 MHz in

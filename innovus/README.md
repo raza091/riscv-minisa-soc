@@ -38,7 +38,7 @@ innovus/
 ```bash
 export SKY130_LIBS_REF=/your/path/to/sky130A/libs.ref   # same as Genus
 export CLK_NS=11                                         # 91 MHz, matches synthesis
-VERSION_DIR=run1 ./run_innovus.bash
+VERSION_DIR=run1 ./run_innovus.bash   # launches innovus -stylus (Common UI)
 ```
 
 Metrics are on (`enable_metrics -on`); every stage does `create_snapshot` plus

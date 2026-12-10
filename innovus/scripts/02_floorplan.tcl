@@ -19,15 +19,17 @@ set b1 [join [get_db [get_db insts $m1] .base_cell.bbox]]
 lassign $b0 bx0 by0 bx1 by1 ; set w0 [expr {$bx1-$bx0}] ; set h0 [expr {$by1-$by0}]
 lassign $b1 cx0 cy0 cx1 cy1 ; set w1 [expr {$cx1-$cx0}] ; set h1 [expr {$cy1-$cy0}]
 
-# lower-left so each macro's TOP sits MACRO_HALO below the core top; left-aligned
-set gap 30
-set x0 [expr {$cllx + $MACRO_HALO}]
-set y0 [expr {$cury - $MACRO_HALO - $h0}]
+# top-anchored, horizontally centered, with a routing channel between them.
+# MACRO_ORIENT flips the macros so their (native-top) pins face the core below.
+set gap [expr {2*$MACRO_HALO + 20}]
+set total_w [expr {$w0 + $gap + $w1}]
+set x0 [expr {$cllx + ($cw - $total_w)/2.0}]
 set x1 [expr {$x0 + $w0 + $gap}]
+set y0 [expr {$cury - $MACRO_HALO - $h0}]
 set y1 [expr {$cury - $MACRO_HALO - $h1}]
-place_inst $m0 $x0 $y0 R0
-place_inst $m1 $x1 $y1 R0
-puts "MACRO FIT: core ${cw}x${ch}; m0 ${w0}x${h0}@($x0,$y0); m1 ${w1}x${h1}@($x1,$y1); right_edge [expr {$x1+$w1}] vs core_right [expr {$curx-$MACRO_HALO}]"
+place_inst $m0 $x0 $y0 $MACRO_ORIENT
+place_inst $m1 $x1 $y1 $MACRO_ORIENT
+puts "MACRO FIT: core ${cw}x${ch}; m0 ${w0}x${h0}; m1 ${w1}x${h1}; total_w ${total_w}; right_edge [expr {$x1+$w1}] vs core_right [expr {$curx-$MACRO_HALO}]"
 
 foreach m $SRAM_INSTS {
     create_place_halo -insts $m -halo_deltas "$MACRO_HALO $MACRO_HALO $MACRO_HALO $MACRO_HALO"

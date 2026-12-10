@@ -29,10 +29,11 @@ proc save_step {name} {
 # ---- stages (run them one at a time while bringing the flow up) ----
 source $LOCAL_DIR/scripts/01_import.tcl
 source $LOCAL_DIR/scripts/02_floorplan.tcl
-source $LOCAL_DIR/scripts/03_powerplan.tcl
-source $LOCAL_DIR/scripts/04_place.tcl
-source $LOCAL_DIR/scripts/05_cts.tcl
-source $LOCAL_DIR/scripts/06_route.tcl
-source $LOCAL_DIR/scripts/07_signoff.tcl
+# --- enable the next stage only after the previous one looks right ---
+# source $LOCAL_DIR/scripts/03_powerplan.tcl
+# source $LOCAL_DIR/scripts/04_place.tcl
+# source $LOCAL_DIR/scripts/05_cts.tcl
+# source $LOCAL_DIR/scripts/06_route.tcl
+# source $LOCAL_DIR/scripts/07_signoff.tcl
 
 puts "run.tcl: P&R flow complete."

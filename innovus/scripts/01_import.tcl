@@ -1,11 +1,13 @@
 #-----------------------------------------------------------------------------
 # 01_import.tcl -- process node, SI-aware setup, read design, dont_use.
+# Optional global settings are guarded (attr/command names vary by version).
 #-----------------------------------------------------------------------------
-set_db design_process_node 130           ;# sky130 = 130 nm
+# process node (newer attr; fall back to legacy setDesignMode)
+if {[catch {set_db design_process_node 130}]} { catch {setDesignMode -process 130} }
 
-# SI-aware delay calculation on from the start (timing + SI driven flow)
-set_db delaycal_enable_si true
-set_db timing_analysis_type ocv
+# SI-aware delay calc + OCV (non-fatal if the attr name differs here)
+if {[catch {set_db delaycal_enable_si true}]}  { catch {setDelayCalMode -SIAware true} }
+if {[catch {set_db timing_analysis_type ocv}]} { catch {setAnalysisMode -analysisType onChipVariation} }
 
 # ---- read LEF + netlist + MMMC, build design ----
 set_db init_lef_files    $LEF_FILES
@@ -18,12 +20,17 @@ init_design
 
 # ---- dont_use: weakest buffers/inverters + scan/low-power/delay cells ----
 foreach c $DONT_USE_CELLS {
-    if { [get_db base_cells $c] ne "" } { set_dont_use $c true }
+    if {[get_db base_cells $c] ne ""} {
+        if {[catch {set_dont_use $c}]} { catch {set_db [get_db base_cells $c] .dont_use true} }
+    }
 }
 foreach p $DONT_USE_PATTERNS {
-    foreach bc [get_db base_cells $p] { set_dont_use [get_db $bc .name] true }
+    foreach bc [get_db base_cells $p] {
+        set nm [get_db $bc .name]
+        if {[catch {set_dont_use $nm}]} { catch {set_db $bc .dont_use true} }
+    }
 }
-report_dont_use > $REPORTS_DIR/01_dont_use.rpt
+catch { report_dont_use > $REPORTS_DIR/01_dont_use.rpt }
 
 # ---- global PG connections (sky130 pins) ----
 connect_global_net $PWR_NET -type pg_pin -pin_base_name VPWR -all
@@ -31,8 +38,8 @@ connect_global_net $GND_NET -type pg_pin -pin_base_name VGND -all
 connect_global_net $PWR_NET -type tie_hi -all
 connect_global_net $GND_NET -type tie_lo -all
 
-check_design -type all > $REPORTS_DIR/01_check_design.rpt
-report_timing -nworst 1 > $REPORTS_DIR/01_import_timing.rpt
+catch { check_design -type all > $REPORTS_DIR/01_check_design.rpt }
+catch { report_timing -nworst 1 > $REPORTS_DIR/01_import_timing.rpt }
 puts "IMPORT: [llength [get_db insts]] insts; macros: [get_db insts *u_macro* .name]"
 
 save_step 01_import

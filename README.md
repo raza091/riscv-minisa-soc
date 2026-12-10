@@ -49,16 +49,19 @@ flowchart LR
 ## Results (SKY130, Genus, SS 100 °C / 1.60 V corner)
 | Metric | Value |
 |---|---|
-| Functional (RTL) | MiniSA 16/16 vs golden + UART×2 / SPI / I²C / Ethernet all pass |
+| Functional (RTL) | MiniSA 16/16 vs golden; DMA→MiniSA matches golden; UART×2 / SPI / I²C / Ethernet all pass |
 | Post-synthesis gate sim | passes on the mapped netlist |
-| Timing (full-cycle memory) | **meets at 91 MHz, 0 violations** |
-| Flip-flops | ~3,080 (logic; memories are SRAM macros) |
-| Std-cell area | ~0.65 mm² (+ two SRAM macros) |
+| Timing (with DMA, full-cycle memory) | **meets at 91 MHz, 0 violations** |
+| Flip-flops | ~3,408 (logic, incl. DMA; memories are SRAM macros) |
+| Std-cell area | ~0.67 mm² (+ two SRAM macros) |
 
 > Moving memory from flip-flops to SRAM macros cut area ~3.5 mm² → ~0.65 mm².
 > Switching the data memory from a half-cycle (negedge) to a full-cycle
 > synchronous interface lifted fmax from ~50 MHz to ~91 MHz. The limiter at
 > 91 MHz is the decode/dispatch path (reg2reg), not the memory.
+>
+> Adding the 2-channel DMA cost zero frequency — still ~91 MHz at 0 violations,
+> for +328 flops and ~+2.7% area. The DMA is not on the critical path.
 
 ## Repository layout
 ```

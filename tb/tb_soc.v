@@ -17,11 +17,12 @@ module tb_soc;
     wire i2c_sda_i = i2c_sda;
     reg  eth_tx_clk = 1'b0; always #10 eth_tx_clk = ~eth_tx_clk;      // 50 MHz vs 100 MHz CPU
     wire [3:0] eth_txd; wire eth_tx_en;
+    wire uart1_tx;   // UART1 (configurable) output
 
     riscv_minisa_soc #(.UART_CLKS_PER_BIT(CPB), .SPI_CLKS_PER_HALF(2), .I2C_CLKS_PER_PHASE(2)) dut (
         .clk_i(clk), .rst_ni(rst_n),
         .prog_en_i(1'b0), .prog_we_i(1'b0), .prog_addr_i(32'b0), .prog_data_i(32'b0),
-        .uart_tx_o(uart_tx),
+        .uart_tx_o(uart_tx), .uart1_tx_o(uart1_tx),
         .spi_sclk_o(spi_sclk), .spi_cs_no(spi_cs_n), .spi_mosi_o(spi_mosi), .spi_miso_i(spi_miso),
         .i2c_scl_o(i2c_scl_o), .i2c_scl_oe(i2c_scl_oe),
         .i2c_sda_o(i2c_sda_o), .i2c_sda_oe(i2c_sda_oe), .i2c_sda_i(i2c_sda_i),

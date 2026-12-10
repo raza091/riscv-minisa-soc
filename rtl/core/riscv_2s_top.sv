@@ -26,6 +26,9 @@ module riscv_2s_top
   if_id_t if_id_data, if_id_data_q;
 
   logic stall, flush;
+  logic haz_stall;
+  // Part B: 1-cycle load stall for the posedge (full-cycle) data memory
+  logic is_load, load_wait, dmem_stall;
   logic take_branch;
   logic [XLEN-1:0] branch_target;
 
@@ -78,7 +81,7 @@ module riscv_2s_top
     .clk_i            ( clk_i            ),
     .rst_ni           ( rst_ni           ),
     .if_id_i          ( if_id_data_q     ),
-    .reg_we_i         ( ex_reg_we        ),
+    .reg_we_i         ( ex_reg_we & ~dmem_stall ),
     .reg_waddr_i      ( ex_reg_waddr     ),
     .reg_wdata_i      ( ex_reg_wdata     ),
     .forward_rs1_i    ( forward_rs1      ),
@@ -125,13 +128,20 @@ module riscv_2s_top
   // ------------------------------------------------------------
   // Hazard Unit
   // ------------------------------------------------------------
+  assign is_load = id_ctrl.mem_read;
+  always_ff @(posedge clk_i or negedge rst_ni)
+    if (!rst_ni) load_wait <= 1'b0;
+    else         load_wait <= is_load & ~load_wait;   // 1-cycle wait per load
+  assign dmem_stall = is_load & ~load_wait;
+  assign stall      = haz_stall | dmem_stall;
+
   hazard_unit u_hazard (
     .id_rs1_i       ( id_rs1_addr      ),
     .id_rs2_i       ( id_rs2_addr      ),
     .ex_mem_read_i  ( id_ctrl.mem_read ),
     .ex_rd_i        ( id_rd            ),
     .take_branch_i  ( take_branch      ),
-    .stall_o        ( stall            ),
+    .stall_o        ( haz_stall        ),
     .flush_o        ( flush            )
   );
 

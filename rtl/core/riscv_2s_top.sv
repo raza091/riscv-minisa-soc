@@ -17,7 +17,10 @@ module riscv_2s_top
   output logic [XLEN-1:0] dmem_addr_o,
   output logic [XLEN-1:0] dmem_wdata_o,
   input  logic          dmem_gnt_i,
-  input  logic [XLEN-1:0] dmem_rdata_i
+  input  logic [XLEN-1:0] dmem_rdata_i,
+
+  // DMA handoff: hold the core (and freeze the load FSM) while the DMA owns the bus
+  input  logic          dma_stall_i
 );
 
   // ------------------------------------------------------------
@@ -130,10 +133,10 @@ module riscv_2s_top
   // ------------------------------------------------------------
   assign is_load = id_ctrl.mem_read;
   always_ff @(posedge clk_i or negedge rst_ni)
-    if (!rst_ni) load_wait <= 1'b0;
-    else         load_wait <= is_load & ~load_wait;   // 1-cycle wait per load
+    if (!rst_ni)            load_wait <= 1'b0;
+    else if (!dma_stall_i)  load_wait <= is_load & ~load_wait; // frozen during DMA
   assign dmem_stall = is_load & ~load_wait;
-  assign stall      = haz_stall | dmem_stall;
+  assign stall      = haz_stall | dmem_stall | dma_stall_i;
 
   hazard_unit u_hazard (
     .id_rs1_i       ( id_rs1_addr      ),

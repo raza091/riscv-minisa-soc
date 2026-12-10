@@ -19,20 +19,22 @@ instruction/data memory.
 - **MiniSA** — 4×4 INT8 weight-stationary systolic array, INT8→INT32 GEMM, start/busy/done handshake.
 - **Peripherals (original RTL):** dedicated UART, a second **runtime-baud-configurable UART**, SPI master (4 CPOL/CPHA modes), I²C master (byte-level command engine), Ethernet 10/100 MII transmit MAC with hardware CRC-32 and a dual-clock CDC frame buffer.
 - **SKY130 SRAM macros** for IMEM/DMEM, with a **full-cycle synchronous memory interface** (1-cycle load stall) — closes timing with margin.
-- **Verified:** full-SoC RTL sim (CPU drives MiniSA, result checked vs a golden model; every peripheral exercised through the CPU) and **post-synthesis gate-level sim** on the mapped netlist.
+- **DMA engine** — 2-channel, descriptor-programmed block mover (memory↔memory, memory↔peripheral stream, and MiniSA feed/result), with a CPU-stall bus handoff so the core yields the single-cycle bus during a transfer.
+- **Verified:** full-SoC RTL sim (CPU drives MiniSA, result checked vs a golden model; every peripheral exercised through the CPU), a **DMA→MiniSA** check (DMA feeds the array from DMEM and the result matches the golden), and **post-synthesis gate-level sim** on the mapped netlist.
 
 ## Block diagram
 ```mermaid
 flowchart LR
-    CPU[RV32I core\n2-stage] --- IMEM[(IMEM 1KB\nSRAM macro)]
+    CPU[RV32I core<br/>2-stage] --- IMEM[(IMEM 1KB<br/>SRAM macro)]
     CPU --- BUS{{MMIO bus}}
-    BUS --- DMEM[(DMEM 2KB\nSRAM macro)]
-    BUS --- MiniSA[MiniSA\n4x4 INT8 array]
-    BUS --- UART0[UART0\ndedicated]
-    BUS --- UART1[UART1\nconfigurable]
+    BUS --- DMEM[(DMEM 2KB<br/>SRAM macro)]
+    BUS --- MiniSA[MiniSA<br/>4x4 INT8 array]
+    BUS --- UART0[UART0<br/>dedicated]
+    BUS --- UART1[UART1<br/>configurable]
     BUS --- SPI[SPI]
     BUS --- I2C[I2C]
-    BUS --- ETH[Ethernet\nMII TX + CRC32]
+    BUS --- ETH[Ethernet<br/>MII TX + CRC32]
+    DMA[DMA<br/>2-ch block + feed] -. master .- BUS
     ETH -. tx_clk .- PHY[(PHY)]
 ```
 
@@ -42,7 +44,7 @@ flowchart LR
 | 0x0 | Data RAM | | 0x5 | SPI master |
 | 0x1 | UART0 (dedicated) | | 0x6 | I2C master |
 | 0x2 | UART1 (configurable baud) | | 0x7 | Ethernet MAC |
-| 0x3 | MiniSA | | | |
+| 0x3 | MiniSA | | 0x4 | DMA (2-channel) |
 
 ## Results (SKY130, Genus, SS 100 °C / 1.60 V corner)
 | Metric | Value |
@@ -87,8 +89,8 @@ cd syn && CLK_NS=11 ./run_genus.bash   # synthesize (sweep fmax via CLK_NS)
 - [x] Logic synthesis on SKY130 (SS corner, SRAM macros)
 - [x] Post-synthesis gate-level simulation
 - [x] Full-cycle synchronous memory — fmax ~50 → ~91 MHz
+- [x] DMA engine — 2-channel block mover + MiniSA feed (CPU-stall handoff)
 - [ ] I/O pad ring (incl. configurable GPIO) + clock/reset pads
-- [ ] DMA engine (feed MiniSA / peripherals without CPU polling)
 - [ ] Physical design — floorplan/macro placement, CTS, route (Innovus)
 - [ ] Signoff — post-route STA, LVS/DRC, GDS
 - [ ] UVM verification environment & coverage closure

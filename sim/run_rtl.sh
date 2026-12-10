@@ -9,8 +9,8 @@ RTL="rtl/core/riscv_pkg.sv rtl/core/alu.sv rtl/core/imm_gen.sv rtl/core/decoder.
  rtl/core/riscv_2s_top.sv \
  rtl/minisa/mac_add.v rtl/minisa/pe.v rtl/minisa/systolic_array_4x4.v rtl/minisa/sa_controller.v \
  rtl/minisa/sa_top.v rtl/minisa/sa_mmio.v \
- rtl/peripherals/uart_tx.v rtl/peripherals/spi_mmio.v rtl/peripherals/i2c_mmio.v \
- rtl/peripherals/eth_tx.v rtl/peripherals/eth_mmio.v \
+ rtl/peripherals/uart_tx.v rtl/peripherals/uart_cfg.v rtl/peripherals/spi_mmio.v rtl/peripherals/i2c_mmio.v \
+ rtl/peripherals/eth_tx.v rtl/peripherals/eth_mmio.v rtl/peripherals/dma.v \
  rtl/mem/sky130_sram_models.v rtl/mem/imem.v rtl/mem/dmem.v \
  rtl/riscv_minisa_soc.sv tb/tb_soc.v"
 cp fw/imem.hex .

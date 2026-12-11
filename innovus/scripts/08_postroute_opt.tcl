@@ -9,7 +9,7 @@ catch { write_parasitics -spef_file $OUTPUTS_DIR/08_postRoute.spef }
 
 opt_design -post_route -setup -hold
 
-report_timing -setup -nworst 10 > $REPORTS_DIR/08_postRoute_setup.rpt
-report_timing -hold  -nworst 10 > $REPORTS_DIR/08_postRoute_hold.rpt
+report_timing -late -nworst 10 > $REPORTS_DIR/08_postRoute_setup.rpt
+report_timing -early  -nworst 10 > $REPORTS_DIR/08_postRoute_hold.rpt
 report_congestion               > $REPORTS_DIR/08_congestion.rpt
 save_step 08_postroute_opt

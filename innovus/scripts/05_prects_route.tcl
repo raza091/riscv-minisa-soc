@@ -11,6 +11,6 @@ extract_rc
 catch { write_parasitics -spef_file $OUTPUTS_DIR/05_preCTS.spef }
 
 report_congestion                                    > $REPORTS_DIR/05_egr_congestion.rpt
-report_timing -setup -path_type full_clock -nworst 5 > $REPORTS_DIR/05_preCTS_setup.rpt
-report_timing -hold  -path_type full_clock -nworst 5 > $REPORTS_DIR/05_preCTS_hold.rpt
+report_timing -late -path_type full_clock -nworst 5 > $REPORTS_DIR/05_preCTS_setup.rpt
+report_timing -early  -path_type full_clock -nworst 5 > $REPORTS_DIR/05_preCTS_hold.rpt
 save_step 05_prects_route

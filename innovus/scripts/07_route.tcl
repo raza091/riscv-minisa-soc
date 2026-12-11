@@ -13,6 +13,6 @@ route_design
 report_congestion              > $REPORTS_DIR/07_congestion.rpt
 catch { verify_connectivity -report $REPORTS_DIR/07_connectivity.rpt }
 catch { verify_drc          -report $REPORTS_DIR/07_drc.rpt }
-report_timing -setup -nworst 5 > $REPORTS_DIR/07_route_setup.rpt
-report_timing -hold  -nworst 5 > $REPORTS_DIR/07_route_hold.rpt
+report_timing -late -nworst 5 > $REPORTS_DIR/07_route_setup.rpt
+report_timing -early  -nworst 5 > $REPORTS_DIR/07_route_hold.rpt
 save_step 07_route

@@ -10,6 +10,6 @@ place_opt_design                             ;# place + pre-CTS optimization
 
 report_congestion               > $REPORTS_DIR/04_congestion.rpt
 catch { check_place             > $REPORTS_DIR/04_check_place.rpt }
-report_timing -setup -nworst 5  > $REPORTS_DIR/04_place_setup.rpt
-report_timing -hold  -nworst 5  > $REPORTS_DIR/04_place_hold.rpt
+report_timing -late -nworst 5  > $REPORTS_DIR/04_place_setup.rpt
+report_timing -early  -nworst 5  > $REPORTS_DIR/04_place_hold.rpt
 save_step 04_place

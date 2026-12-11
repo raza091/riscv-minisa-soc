@@ -22,6 +22,6 @@ opt_design -post_cts -setup -hold
 
 report_clock_trees -summary     > $REPORTS_DIR/06_clock_tree.rpt
 report_congestion               > $REPORTS_DIR/06_congestion.rpt
-report_timing -setup -nworst 5  > $REPORTS_DIR/06_postCTS_setup.rpt
-report_timing -hold  -nworst 5  > $REPORTS_DIR/06_postCTS_hold.rpt
+report_timing -late -nworst 5  > $REPORTS_DIR/06_postCTS_setup.rpt
+report_timing -early  -nworst 5  > $REPORTS_DIR/06_postCTS_hold.rpt
 save_step 06_cts

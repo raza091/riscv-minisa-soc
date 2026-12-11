@@ -29,7 +29,9 @@ foreach p $DONT_USE_PATTERNS {
         if {[catch {set_dont_use $nm}]} { catch {set_db $bc .dont_use true} }
     }
 }
-catch { report_dont_use > $REPORTS_DIR/01_dont_use.rpt }
+# report_dont_use/reportDontUseCells is obsolete in 19.11 -> list via get_db
+catch { set _fh [open $REPORTS_DIR/01_dont_use.rpt w]
+        puts $_fh [get_db base_cells -if {.dont_use} .name]; close $_fh }
 
 # ---- global PG connections (guarded; macro PG pin names vary) ----
 catch { connect_global_net $PWR_NET -type pg_pin -pin_base_name VPWR -all }

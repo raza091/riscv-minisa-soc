@@ -10,7 +10,7 @@ set_db route_design_antenna_cell_name   $DIODE_CELL
 
 route_design
 
-report_congestion              > $REPORTS_DIR/07_congestion.rpt
+report_congestion -overflow              > $REPORTS_DIR/07_congestion.rpt
 catch { verify_connectivity -report $REPORTS_DIR/07_connectivity.rpt }
 catch { verify_drc          -report $REPORTS_DIR/07_drc.rpt }
 report_setup_hold 07_route 5

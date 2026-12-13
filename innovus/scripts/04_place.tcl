@@ -8,7 +8,7 @@ catch { set_db opt_fix_fanout_load true }
 
 place_opt_design                             ;# place + pre-CTS optimization
 
-report_congestion               > $REPORTS_DIR/04_congestion.rpt
+report_congestion -overflow               > $REPORTS_DIR/04_congestion.rpt
 catch { check_place             > $REPORTS_DIR/04_check_place.rpt }
 report_setup_hold 04_place 5
 save_step 04_place

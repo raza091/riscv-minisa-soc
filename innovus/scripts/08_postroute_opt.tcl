@@ -10,5 +10,5 @@ catch { write_parasitics -spef_file $OUTPUTS_DIR/08_postRoute.spef }
 opt_design -post_route -setup -hold
 
 report_setup_hold 08_postRoute 10
-report_congestion               > $REPORTS_DIR/08_congestion.rpt
+report_congestion -overflow               > $REPORTS_DIR/08_congestion.rpt
 save_step 08_postroute_opt

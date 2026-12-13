@@ -21,6 +21,6 @@ catch { set_db opt_fix_fanout_load true }
 opt_design -post_cts -setup -hold
 
 report_clock_trees -summary     > $REPORTS_DIR/06_clock_tree.rpt
-report_congestion               > $REPORTS_DIR/06_congestion.rpt
+report_congestion -overflow               > $REPORTS_DIR/06_congestion.rpt
 report_setup_hold 06_postCTS 5
 save_step 06_cts

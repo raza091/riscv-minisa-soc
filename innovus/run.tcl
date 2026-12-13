@@ -31,8 +31,14 @@ proc save_step {name} {
 #   extra args pass through (e.g. -path_type full_clock).
 proc report_setup_hold {tag {nworst 5} args} {
     global REPORTS_DIR
-    catch { report_timing -setup -nworst $nworst {*}$args > $REPORTS_DIR/${tag}_setup.rpt }
-    catch { report_timing -hold  -nworst $nworst {*}$args > $REPORTS_DIR/${tag}_hold.rpt }
+    # Prefer -setup/-hold; if this build rejects them, fall back to the exact
+    # equivalents -late (setup/max corner) / -early (hold/min corner).
+    if {[catch { report_timing -setup -nworst $nworst {*}$args > $REPORTS_DIR/${tag}_setup.rpt }]} {
+        catch { report_timing -late  -nworst $nworst {*}$args > $REPORTS_DIR/${tag}_setup.rpt }
+    }
+    if {[catch { report_timing -hold  -nworst $nworst {*}$args > $REPORTS_DIR/${tag}_hold.rpt }]} {
+        catch { report_timing -early -nworst $nworst {*}$args > $REPORTS_DIR/${tag}_hold.rpt }
+    }
     puts ">>> timing: $REPORTS_DIR/${tag}_setup.rpt , ${tag}_hold.rpt"
 }
 

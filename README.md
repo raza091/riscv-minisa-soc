@@ -9,9 +9,11 @@ array for GEMM/matmul - alongside UART (×2), SPI, I²C and an Ethernet MII
 transmit MAC, integrated on a memory-mapped bus with SKY130 SRAM macros for
 instruction/data memory.
 
-![status](https://img.shields.io/badge/stage-synthesis%20%2B%20gate%20sim-green)
+![status](https://img.shields.io/badge/flow-RTL--to--GDS%20(P%26R%20complete)-brightgreen)
 ![pdk](https://img.shields.io/badge/PDK-SkyWater%20SKY130-blue)
 ![fmax](https://img.shields.io/badge/fmax-~91%20MHz%20(SS)-orange)
+![timing](https://img.shields.io/badge/setup%20%26%20hold-met-success)
+![drc](https://img.shields.io/badge/route%20DRC-0-success)
 ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ## Highlights
@@ -63,14 +65,45 @@ flowchart LR
 > Adding the 2-channel DMA cost zero frequency — still ~91 MHz at 0 violations,
 > for +328 flops and ~+2.7% area. The DMA is not on the critical path.
 
+## Physical design (Innovus, SKY130 — RTL-to-GDS)
+
+Block-level place & route in Cadence Innovus: floorplan → macro placement →
+power plan → placement → CTS → detailed route → post-route optimization →
+fillers, under a two-corner MMMC setup (**SS 100 °C / 1.60 V** for setup,
+**FF −40 °C / 1.95 V** for hold).
+
+| | |
+|---|---|
+| ![routed SoC](docs/images/layout_full.png) | ![routing detail](docs/images/layout_detail.png) |
+| **Fully routed SoC** — two SRAM macros (IMEM top, DMEM bottom), logic + power grid | **Detail** — std-cell rows, signal routing and power stripes over the macros |
+
+| Metric | Value |
+|---|---|
+| Core size | 900 × 1300 µm |
+| Instances | ~19.8k std cells + 2 SRAM macros, ~20.6k nets |
+| Clock domains | 2 — `sys_clk` (core/MiniSA) and `eth_clk` (Ethernet) |
+| **Setup** (post-route, SS, reg2reg) | **met** (WNS ≈ +0.006 ns @ 11 ns) |
+| **Hold** (post-route, FF, reg2reg) | **met** (WNS ≈ +0.141 ns) |
+| CTS skew | `sys_clk` ≈ 0.32 ns (target 0.346), `eth_clk` ≈ 0.02 ns |
+| Power grid | met4 core ring + met5 stripes — **0 PG shorts** |
+| Routing | detailed route, **0 DRC** (all layers), ~0.83 m total wirelength |
+
+> Power/ground routed on **met5** stripes above the macros' top metal so the
+> grid never shorts the SRAM pins. Setup was recovered from the floorplan's
+> long interconnect by post-route optimization; hold was clean throughout.
+> Parasitics are LEF-estimated (no commercial QRC/cap table for SKY130 in this
+> flow), so post-route timing is extraction-estimate-grade, not silicon signoff.
+
 ## Repository layout
 ```
 rtl/  core/ minisa/ peripherals/ mem/ + riscv_minisa_soc.sv
 fw/   bare-metal firmware (crt0.S, main.c, link.ld, build.sh) -> imem.hex
 tb/   full-SoC + per-peripheral testbenches, gate-sim helpers
 syn/  Cadence Genus flow (variables/constraints/reports/SDC)
+innovus/ Cadence Innovus block-level P&R flow — staged tcl (import → floorplan →
+         power → place → CTS → route → post-route opt → fillers → signoff), MMMC
 sim/  RTL and gate-level run scripts
-docs/ architecture notes
+docs/ architecture notes + layout images
 ```
 
 ## Quick start
@@ -93,9 +126,8 @@ cd syn && CLK_NS=11 ./run_genus.bash   # synthesize (sweep fmax via CLK_NS)
 - [x] Post-synthesis gate-level simulation
 - [x] Full-cycle synchronous memory — fmax ~50 → ~91 MHz
 - [x] DMA engine — 2-channel block mover + MiniSA feed (CPU-stall handoff)
-- [ ] I/O pad ring (incl. configurable GPIO) + clock/reset pads
-- [ ] Physical design — floorplan/macro placement, CTS, route (Innovus)
-- [ ] Signoff — post-route STA, LVS/DRC, GDS
+- [x] **Physical design (Innovus)** — floorplan, macro placement, power grid (0 PG shorts), CTS (2 clock domains), detailed route (0 DRC), post-route opt (setup & hold met)
+- [ ] Signoff — GDS stream-out, LVS, QRC-accurate extraction, I/O pad ring
 - [ ] UVM verification environment & coverage closure
 
 ## Notes

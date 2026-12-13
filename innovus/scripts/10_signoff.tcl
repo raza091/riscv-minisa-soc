@@ -7,8 +7,7 @@ extract_rc
 catch { write_parasitics -spef_file $OUTPUTS_DIR/10_signoff.spef }
 
 # ---- signoff timing (both corners via MMMC) ----
-report_timing -late -path_type full_clock -nworst 10 > $REPORTS_DIR/10_signoff_setup.rpt
-report_timing -early  -path_type full_clock -nworst 10 > $REPORTS_DIR/10_signoff_hold.rpt
+report_setup_hold 10_signoff 10 -path_type full_clock
 report_power  > $REPORTS_DIR/10_power.rpt
 report_area   > $REPORTS_DIR/10_area.rpt
 

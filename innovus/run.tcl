@@ -26,17 +26,35 @@ proc save_step {name} {
     puts ">>> saved step '$name' -> $DBS_DIR/$name.db"
 }
 
-# ---- stages (run them one at a time while bringing the flow up) ----
-source $LOCAL_DIR/scripts/01_import.tcl
-source $LOCAL_DIR/scripts/02_floorplan.tcl
-# --- enable the next stage only after the previous one looks right ---
-# source $LOCAL_DIR/scripts/03_powerplan.tcl       ;# PG rings/stripes/sroute
-# source $LOCAL_DIR/scripts/04_place.tcl           ;# place + pre-CTS opt
-# source $LOCAL_DIR/scripts/05_prects_route.tcl    ;# early global route + pre-CTS RC/timing
-# source $LOCAL_DIR/scripts/06_cts.tcl             ;# CTS + post-CTS opt
-# source $LOCAL_DIR/scripts/07_route.tcl           ;# detailed route + antenna/diode
-# source $LOCAL_DIR/scripts/08_postroute_opt.tcl   ;# post-route extract + setup/hold opt
-# source $LOCAL_DIR/scripts/09_fillers.tcl         ;# filler cells + metal fill
-# source $LOCAL_DIR/scripts/10_signoff.tcl         ;# STA + DRC + netlist/SPEF/SDF/GDS
+# uniform setup + hold timing report at every stage.
+#   -setup = late/max (slow corner) ; -hold = early/min (fast corner).
+#   extra args pass through (e.g. -path_type full_clock).
+proc report_setup_hold {tag {nworst 5} args} {
+    global REPORTS_DIR
+    catch { report_timing -setup -nworst $nworst {*}$args > $REPORTS_DIR/${tag}_setup.rpt }
+    catch { report_timing -hold  -nworst $nworst {*}$args > $REPORTS_DIR/${tag}_hold.rpt }
+    puts ">>> timing: $REPORTS_DIR/${tag}_setup.rpt , ${tag}_hold.rpt"
+}
 
-puts "run.tcl: P&R flow complete."
+# ---- staged flow ----------------------------------------------------------
+# Full, ordered stage list. Control how far to run with env RUN_TO (stage
+# NUMBER, 1..10); default = all. e.g.  RUN_TO=4 ./run_innovus.bash  stops after
+# placement. Each stage ends in save_step (snapshot + .db) so you can reload any
+# point with  read_db <VERSION_DIR>/dbs/<stage>.db  .
+set STAGES {
+    01_import 02_floorplan 03_powerplan 04_place 05_prects_route
+    06_cts 07_route 08_postroute_opt 09_fillers 10_signoff
+}
+set RUN_TO [expr {[info exists ::env(RUN_TO)] ? $::env(RUN_TO) : [llength $STAGES]}]
+
+set n 0
+foreach s $STAGES {
+    incr n
+    if {$n > $RUN_TO} { puts ">>> stopping before stage $s (RUN_TO=$RUN_TO)"; break }
+    puts "=============================================================="
+    puts ">>> STAGE $n/$RUN_TO : $s"
+    puts "=============================================================="
+    source $LOCAL_DIR/scripts/$s.tcl
+}
+
+puts "run.tcl: P&R flow complete (ran to stage $RUN_TO)."

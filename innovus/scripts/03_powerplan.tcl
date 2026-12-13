@@ -25,4 +25,7 @@ route_special -connect {core_pin block_pin} -nets [list $PWR_NET $GND_NET]
 # ---- PG checks (this build: check_pg_shorts with -out_file; check_pgv for opens)
 check_pg_shorts -out_file $REPORTS_DIR/03_pg_shorts.rpt
 catch { check_pgv }
+
+# timing check (pre-placement ideal; per-stage record).
+report_setup_hold 03_powerplan 5
 save_step 03_powerplan

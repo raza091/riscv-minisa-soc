@@ -40,7 +40,8 @@ catch { connect_global_net $PWR_NET -type tie_hi -all }
 catch { connect_global_net $GND_NET -type tie_lo -all }
 
 catch { check_design -type all > $REPORTS_DIR/01_check_design.rpt }
-catch { report_timing -nworst 1 > $REPORTS_DIR/01_import_timing.rpt }
+# pre-placement ideal timing (no physical info yet; real timing starts at 04).
+report_setup_hold 01_import 5
 catch { puts "IMPORT: [llength [get_db insts]] insts" }
 catch { puts "MACROS: [get_db [get_db insts *u_macro*] .name]" }
 

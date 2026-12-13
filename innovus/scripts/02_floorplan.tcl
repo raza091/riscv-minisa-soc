@@ -50,4 +50,7 @@ catch { add_well_taps -cell $TAP_CELL -cell_interval 25 -prefix WELLTAP }
 catch { assign_io_pins -pins [get_db ports .name] }
 
 catch { write_floorplan $OUTPUTS_DIR/02_floorplan.fp }
+
+# timing check (still pre-placement ideal; included for a per-stage record).
+report_setup_hold 02_floorplan 5
 save_step 02_floorplan

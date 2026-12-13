@@ -14,4 +14,7 @@ if {[catch {
 } e]} { puts "METAL FILL note: $e  (adjust add_metal_fill options for this version)" }
 
 catch { verify_drc -report $REPORTS_DIR/09_drc_after_fill.rpt }
+
+# timing check (fillers/fill don't change timing; kept for a per-stage record).
+report_setup_hold 09_fillers 5
 save_step 09_fillers
